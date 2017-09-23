@@ -64,5 +64,7 @@ can change the read function when doing a recursive parse call, for example:
 (def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader root-reader})]}))
 
 (parse {} [{:current-user [:name :family]}])
-; => {:current-user {:name "Daeneris" :family "Targaryen"}}
+; => {:current-user {:name "Saul" :family "Goodman"}}
 ```
+
+Pathom also provides a set of built-in readers to handle common scenarios, check the at [[Pathom built-in readers page|Pathom built-in readers]].
