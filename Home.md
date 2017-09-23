@@ -3,6 +3,8 @@ Index:
 * [[Getting started|Getting started]]
 * [[API Reference|API Reference]]
 
+The library
+
 * [[Pathom readers|Pathom readers]]
 * [[Pathom built-in readers|Pathom built-in readers]]
 * [[Error handling|Error handling]]
