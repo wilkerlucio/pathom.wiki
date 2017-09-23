@@ -18,7 +18,7 @@ Pathom provides a series of helpers to write your Om.next parser. The following 
 (defn load-contact [{::keys [contacts]} id]
   (get contacts id))
 
-; See dispatch helpers docs for more information on entity-dispatch
+; The entity dispatch will catch requests like [:person/id 123], so we can handle entity queries
 (defmulti entity-reader p/entity-dispatch)
 
 ; load the contact entity by id, eg: [:contact/id :ww]
