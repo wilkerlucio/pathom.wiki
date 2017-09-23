@@ -12,5 +12,6 @@ The library
 * [[Async parsing|Async parsing]]
 
 Tutorials
-* [[Client-only parsers on REST endpoints|Client-only parsers on REST endpoints]]
+* [[Routing a micro-service architecture with pathom|Routing a micro-service architecture with pathom]]
 * [[Integrating GraphQL|Integrating GraphQL]]
+* [[Client-only parsers on REST endpoints|Client-only parsers on REST endpoints]]
