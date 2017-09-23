@@ -71,5 +71,3 @@ Pathom provides a series of helpers to write your Om.next parser. The following 
           [{[:contact/id :ww] [:contact/friends]}
            {:contacts/all [:contact/name]}]))
 ```
-
-But pathom does much more than that! Go on the following links to learn more about it:
