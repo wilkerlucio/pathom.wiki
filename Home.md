@@ -1,5 +1,3 @@
-Index:
-
 * [[Getting started|Getting started]]
 * [[API Reference|API Reference]]
 
