@@ -4,8 +4,8 @@
 The library
 
 * [[Pathom readers|Pathom readers]]
-* [[Pathom built-in readers|Pathom built-in readers]]
 * [[Entities|Entities]]
+* [[Pathom built-in readers|Pathom built-in readers]]
 * [[Error handling|Error handling]]
 * [[Request caching|Request caching]]
 * [[Profiling|Profiling]]
