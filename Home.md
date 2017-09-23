@@ -1,4 +1,15 @@
 Index:
 
 * [[Getting started|Getting started]]
+* [[API Reference|API Reference]]
+
 * [[Pathom readers|Pathom readers]]
+* [[Pathom built-in readers|Pathom built-in readers]]
+* [[Error handling|Error handling]]
+* [[Request caching|Request caching]]
+* [[Profiling|Profiling]]
+* [[Async parsing|Async parsing]]
+
+Tutorials
+* [[Client-only parsers on REST endpoints|Client-only parsers on REST endpoints]]
+* [[Integrating GraphQL|Integrating GraphQL]]
