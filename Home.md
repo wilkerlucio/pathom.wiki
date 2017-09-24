@@ -9,6 +9,7 @@ The library
 * [[Request caching|Request caching]]
 * [[Plugins|Plugins]]
 * [[Profiling|Profiling]]
+* [[Path tracking|Path tracking]]
 * [[Async parsing|Async parsing]]
 
 Tutorials
