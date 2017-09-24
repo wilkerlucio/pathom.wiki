@@ -6,6 +6,7 @@ The library
 * [[Pathom readers|Pathom readers]]
 * [[Entities|Entities]]
 * [[Error handling|Error handling]]
+* [[Dispatch helpers|Dispatch helpers]]
 * [[Request caching|Request caching]]
 * [[Plugins|Plugins]]
 * [[Profiling|Profiling]]
