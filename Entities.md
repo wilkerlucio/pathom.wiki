@@ -12,24 +12,24 @@ To get the entity use the `p/entity` function:
 (ns com.wsscode.pathom-docs.using-entity
   (:require [com.wsscode.pathom.core :as p]))
 
-(def attrs
-  ; define the reader for the contact name
-  {:contact/name
-   (fn [env]
-     (let [e (p/entity env)]
-       (:contact/name e)))})
+(defn read-attr [env]
+  (let [e (p/entity env)
+        k (get-in env [:ast :dispatch-key])]
+    (if (contains? e k)
+      (get e k)
+      ::p/continue)))
 
 (def parser
-  (p/parser {::p/plugins [(p/env-plugin {::p/reader [attrs]})]}))
+  (p/parser {::p/plugins [(p/env-plugin {::p/reader [read-attr]})]}))
 
 (comment
   ; we send the entity using ::p/entity key on environment
-  (parser {::p/entity #:contact{:name "Rick" :age 26}} [:contact/name])
-  ; => #:contact{:name "Rick"}
+  (parser {::p/entity #:contact{:name "Rick" :age 60}} [:contact/name :contact/age :contact/foobar])
+  ; => #:contact{:name "Rick", :age 60, :foobar :com.wsscode.pathom.core/not-found}
   )
 ```
 
-This is a very simple example, we just fetch the same key, but since you have access to the environment you can do whatever you want to satisfy that reader inside of the function, be creative.
+When you are on a node, you probably want to retrieve data from the node. Associating `:dispatch-key -> map key` gets obvious soon. But hey, you have full access to env and entity, so be creative and fetch whatever you need.
 
 Reading from maps matching the `:dispatch-key` to the map key is very common, so we have a helper for that, let's take a look.
 
@@ -46,11 +46,39 @@ Let's re-write our previous example, now using the `map-reader`:
 
 (comment
   ; we send the entity using ::p/entity key on environment
-  (parser {::p/entity #:contact{:name "Rick" :age 26}}
+  (parser {::p/entity #:contact{:name "Rick" :age 60}}
           [:contact/name :contact/age :contact/foobar])
-  ; => #:contact{:name "Rick", :age 26, :foobar :com.wsscode.pathom.core/not-found}
+  ; => #:contact{:name "Rick", :age 60, :foobar :com.wsscode.pathom.core/not-found}
   )
 ```
+
+But our previous reader is naive about handling sequences and sub-queries, the `map-reader` isn't, as we can see in the following example:
+
+```clojure
+(ns com.wsscode.pathom-docs.using-entity-map-reader
+  (:require [com.wsscode.pathom.core :as p]))
+
+(def parser
+  (p/parser {::p/plugins [(p/env-plugin {::p/reader [p/map-reader]})]}))
+
+(comment
+  ; we send the entity using ::p/entity key on environment
+  (parser {::p/entity #:contact{:name "Rick" :age 60
+                                :family [#:contact{:name "Morty" :age 14}
+                                         #:contact{:name "Summer" :age 17}]
+                                :first-episode #:episode{:name "Pilot" :season 1 :number 1}}}
+          [:contact/name :contact/age
+           {:contact/family [:contact/age]}
+           {:contact/first-episode [:episode/name :episode/number]}])
+  ; =>
+  ; #:contact{:name "Rick",
+  ;           :age 60,
+  ;           :family [#:contact{:age 14} #:contact{:age 17}],
+  ;           :first-episode #:episode{:name "Pilot", :number 1}}
+  )
+```
+
+I encourage you to check the `map-reader` implementation, it's not much longer than our previous one, and will give you a better understanding on how it runs.
 
 ## Custom reading from entity
 
