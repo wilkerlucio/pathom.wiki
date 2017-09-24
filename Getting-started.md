@@ -1,73 +1,26 @@
-Pathom provides a series of helpers to write your Om.next parser. The following example will demonstrate the most common pattern of usage that I've found with it. Please read the code with the annotations to get a basic understanding of the main idea.
+Hello, before we begin, if you want to understand how the pathom internals come from, check my article on the subject. But if you just want to start writing your Om.next parser, you are in the right place! Let's get this code session started with a hello world parser with pathom:
 
 ```clojure
-(ns com.wsscode.pathom-docs.getting-started
+(ns pathom-docs.hello-pathom
   (:require [com.wsscode.pathom.core :as p]))
 
-; for simplicity, let's use an "atom database"
-(def contacts
-  {:ww {:contact/id          :ww
-        :contact/name        "Walter White"
-        :contact/friends-ids [:jp]}
-   :jp {:contact/id          :jp
-        :contact/name        "Jessy Pinkman"
-        :contact/friends-ids []}})
+; this is our first reader
+; a Clojure map represents a reader that will dispatch from the om dispatch key to the map key
+(def computed
+  ; here we define that for the dispatch-key :hello we are going to return "World"
+  {:hello (fn [env] "World")})
 
-; the contacts is an atom, but could be your db instance or a database connection,
-; whatever works to fetch your data
-(defn load-contact [{::keys [contacts]} id]
-  (get contacts id))
-
-; The entity dispatch will catch requests like [:person/id 123], so we can handle entity queries
-(defmulti entity-reader p/entity-dispatch)
-
-; load the contact entity by id, eg: [:contact/id :ww]
-(defmethod entity-reader :contact/id [env]
-  (let [id (p/ident-value env)]
-    ; load contact and join to process the subquery
-    (p/join (load-contact env id) env)))
-
-; make sure to provide a default continuation for multi-methods to allow reader
-; composition
-(defmethod entity-reader :default [_] ::p/continue)
-
-; See dispatch helpers docs for more information on key-dispatch
-(defmulti virtual-attr p/key-dispatch)
-
-; Here we use the virtual-attr to define a global access since it has no
-; requirements on the current entity it can be called from anywhere in the graph
-(defmethod virtual-attr :contacts/all [{::keys [contacts] :as env}]
-  ; this time we use the join-seq to walk parsing a sequence
-  (p/join-seq env (vals contacts)))
-
-; To load a relationship, we are going to use the current entity
-; :contact/friends-ids to fetch the entities
-(defmethod virtual-attr :contact/friends [env]
-  ; p/entity returns the entity that is currently being processed, giving as access
-  ; to it's properties
-  (let [{:contact/keys [friends-ids]} (p/entity! env [:contact/friends-ids])]
-    (->> friends-ids
-         ; transform each id in a contact
-         (map (partial load-contact env))
-         ; join to parse the sub-query
-         (p/join-seq env))))
-
-; again, allow for composition
-(defmethod virtual-attr :default [_] ::p/continue)
-
-; use p/parser to init the parser
 (def parser
-  ; the env plugin will inject enviroment variables on the parser at the start of
-  ; the run
-  (p/parser {::p/plugins [(p/env-plugin {::p/reader [p/map-reader virtual-attr entity-reader]})
-                          ; error handling plugin, catch exceptions during parsing,
-                          ; allowing for the parser to keep running even when an
-                          ; exception happens, returning whatever worked
-                          p/error-handler-plugin]}))
+  ; initialize a pathom parser
+  (p/parser {}))
 
-(comment
-  ; Play around with the parser
-  (parser {::contacts contacts}
-          [{[:contact/id :ww] [:contact/friends]}
-           {:contacts/all [:contact/name]}]))
+; call the parser, we set the reader function
+(parser {::p/reader computed} [:hello])
+; => {:hello "World"}
+```
+
+Next let's do a bit more and see how to use [[entities|Entities]] to load data and define relationships:
+
+```clojure
+
 ```
