@@ -121,4 +121,4 @@ Note that the `map dispatcher` will return `::p/continue` if the key is not pres
 
 When you write your own readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
 
-Pathom also provides a set of built-in readers to handle common scenarios, check the at [[Pathom built-in readers page|Pathom built-in readers]].
+Pathom also provides a set of built-in readers to handle common scenarios, check them at [[Entities|Entities]].
