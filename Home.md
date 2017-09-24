@@ -8,7 +8,7 @@ The library
 * [[Pathom built-in readers|Pathom built-in readers]]
 * [[Error handling|Error handling]]
 * [[Request caching|Request caching]]
-* [[Pathom plugins|Pathom plugins]]
+* [[Plugins|Plugins]]
 * [[Profiling|Profiling]]
 * [[Async parsing|Async parsing]]
 
