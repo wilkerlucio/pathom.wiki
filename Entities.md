@@ -129,7 +129,42 @@ The following example demonstrates how to use the `map-reader` in combination wi
 
 ## Attribute dependency
 
-So far we demonstrated how to fetch entity information and how to compute information from it. What if we need a computed information that depends on another computed information? To materialize this idea, I'll give a real example I had at work. Say you need to get a list of 
+So far we demonstrated how to fetch entity information and how to compute information from it. What if we need a computed information that depends on another computed information? To materialize this idea, let's see an example:
+
+```clojure
+(ns pathom-docs.entity-attribute-dependency
+  (:require [com.wsscode.pathom.core :as p]))
+
+(def computed
+  {:greet
+   (fn [env]
+     (let [{:character/keys [name]} (p/entity env)]
+       (str "Hello " name "!")))
+
+   :invite
+   (fn [env]
+     ; the invite requires the computed property `:greet`, so we can send a query
+     ; to the p/entity to enforce the query to be realized with the entity, making
+     ; othewise it would not be available
+     (let [{:keys [greet]} (p/entity env [:greet])]
+       (str greet " Come to visit us in Neverland!")))})
+
+(def parser
+  (p/parser {::p/plugins [(p/env-plugin {::p/reader [p/map-reader
+                                                     computed]})]}))
+
+(parser {::p/entity #:character{:name "Mary"}}
+        [:invite])
+; => {:invite "Hello Mary! Come to visit us in Neverland!"}
+```
+
+The `p/entity` with 2 arguments has a variant version with a bang, the `p/entity!`. The later enforces that the attributes are present after the parsing, and raises an error if some required one is not there. It's recommended to use the enforced version if you need the params, it will give your user a better error message.
+
+And to finish another example, this one to demo the `p/entity-attr!` function. This is a sugar version of `p/entity!` to facilitate cases where you need a single enforced attribute.
+
+```clojure
+
+```
 
 ## Union queries
 
