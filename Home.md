@@ -3,7 +3,7 @@
 
 The library
 
-* [[Pathom readers|Pathom readers]]
+* [[Readers|Readers]]
 * [[Entities|Entities]]
 * [[Error handling|Error handling]]
 * [[Dispatch helpers|Dispatch helpers]]
