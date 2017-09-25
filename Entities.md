@@ -196,6 +196,8 @@ In case you didn't try to run the bad cases yourself, this is what happens if we
 CompilerException clojure.lang.ExceptionInfo: Entity attributes #{:character/name} could not be realized #:com.wsscode.pathom.core{:entity #:character{:nam "Mary"}, :path [:invite :greet], :missing-attributes #{:character/name}}
 ```
 
+Another important point to remember about dependent attributes: if they require some IO bound / heavy call, you should do some request caching to avoid unnecessary time waste, remember they can be called many times depending on your data interdependency. See [[Request caching|Request caching]] for more details on that.
+
 ## Union queries
 
 Sometimes we need to handle heterogeneous nodes, nodes that depending on its type you want a different query. Union queries solve these cases. A common place for union queries are searching, let's see an example where a search can be a user, a movie or a book.
