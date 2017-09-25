@@ -1,4 +1,4 @@
-As your queries grow, there are more and more optimizations that you can do avoid unnecessary IO or heavy computations. Here we are going to talk about a `request cache`, which is a fancy name for an atom that is initialized on every query and stays on the environment so the cache can be shared across nodes. Let's see how we can use that to speed up our query processing:
+As your queries grow, there are more and more optimizations that you can do avoid unnecessary IO or heavy computations. Here we are going to talk about a `request cache`, which is a fancy name for an atom that is initialized on every query and stays on the environment so you can share the cache across nodes. Let's see how we can use that to speed up our query processing:
 
 ```clojure
 (ns pathom-docs.request-cache
@@ -9,8 +9,8 @@ As your queries grow, there are more and more optimizations that you can do avoi
   ; variable here, like some id, a good cache key would be
   ; like: [::my-expensive-operation id]
   (p/cached env :my-key
-    ; we are going to send an atom with an int, so we can count
-    ; how many times this was actually called
+    ; we are going to send an atom with an int so that we can count
+    ; how many times this was called
     (let [counter (:counter env)]
       ; a secondary sign if cache is working, let's make a delay
       (Thread/sleep 1000)
@@ -46,4 +46,4 @@ As your queries grow, there are more and more optimizations that you can do avoi
 ;           :cached 1}}
 ```
 
-Remember this cache is **per request**, so after a full query gets finished the atom is disposed of. If you want to make a cache that's more durable (that retains information across requests), check the [[Plugins|Plugins]] documentation for more information on how to do that.
+Remember this cache is **per request**, so after a full query gets finished, the atom is discarded. If you want to make a cache that's more durable (that retains information across requests), check the [[Plugins|Plugins]] documentation for more information on how to do that.
