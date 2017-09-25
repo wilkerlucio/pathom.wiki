@@ -39,3 +39,5 @@ Since beta-8, pathom included a plugin support. Plugins set code that wraps some
 ```
 
 The plugin engine replaces the old `process-reader` in a much more powerful way. If you want to check a real example look for the source for the built-in plugins, they are quite small and yet powerful tools (grep for `-plugin` on the repository to find all of them).
+
+TODO: shard switch by global parameter example
