@@ -80,3 +80,14 @@ As you can see, when an error occurs, the key `::p/errors` will be added to the 
 ;  :com.wsscode.pathom.core/errors {[:go :nest :trigger-error] "Error triggered"
 ;                                   [:go :trigger-error]       "Error triggered"}}
 ```
+
+## Fail fast
+
+Having each node being caught is great for the UI, but not so much for testing. During testing you probably prefer the parser to blow up as fast as possible so you don't accumulate a bunch of errors that get impossible to read. Having to create a different parser to remove the `error-handler-plugin` can be annoying, so there is an option to solve that. Send the key `::p/fail-fast?` as true in the environment, and the try/catch will not be done, making it fail as soon as an exception fires, for example, using our previous parser:
+
+```clojure
+(parser {::p/fail-fast? true}
+        [{:go [:key {:nest [:trigger-error :other]}
+               :trigger-error]}])
+; => CompilerException clojure.lang.ExceptionInfo: Error triggered {:foo "bar"}, ...
+```
