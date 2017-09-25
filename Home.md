@@ -9,6 +9,7 @@ The library
 * [[Dispatch helpers|Dispatch helpers]]
 * [[Request caching|Request caching]]
 * [[Plugins|Plugins]]
+* [[Testing|Testing]]
 * [[Placeholders|Placeholders]]
 * [[Profiling|Profiling]]
 * [[Path tracking|Path tracking]]
