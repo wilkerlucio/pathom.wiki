@@ -38,3 +38,4 @@ Since beta-8, pathom included a plugin support. Plugins set code that wraps some
        (reader env)))})
 ```
 
+The plugin engine replaces the old `process-reader` in a much more powerful way. If you want to check a real example look for the source for the built-in plugins, they are quite small and yet powerful tools (search for `-plugin` on the repository to find all of them).
