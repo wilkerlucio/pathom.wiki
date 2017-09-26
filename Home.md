@@ -1,4 +1,4 @@
-* [Getting started](https://github.com/wilkerlucio/pathom/tree/develop#getting-started)
+* [Getting started](https://github.com/wilkerlucio/pathom/#getting-started)
 * [[API Reference|API Reference]]
 
 The library
