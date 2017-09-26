@@ -40,4 +40,54 @@ Since beta-8, pathom included a plugin support. Plugins set code that wraps some
 
 The plugin engine replaces the old `process-reader` in a much more powerful way. If you want to check a real example look for the source for the built-in plugins, they are quite small and yet powerful tools (grep for `-plugin` on the repository to find all of them).
 
-TODO: shard switch by global parameter example
+### Shard switch
+
+For a more practical example, let's say we are routing in a micro-service architecture and our parser needs to be shard-aware. Let's write a plugin that anytime it sees a `:shard` param on a query; and it will update the `:shard` attribute on the environment and send it now, providing that shard information for any node down the line.
+
+```clojure
+(ns pathom-docs.plugin-shard
+  (:require [com.wsscode.pathom.core :as p]))
+
+; a reader that just flows, until it reaches a leaf
+(defn flow-reader [{:keys [query] :as env}]
+  (if query
+    (p/join env)
+    :leaf))
+
+(def shard-reader
+  ; Clojure neat tricks, let's just fetch the shard
+  ; from the environment when :current-shard is asked
+  {:current-shard :shard})
+
+(def shard-plugin
+  {::p/wrap-read
+   (fn [reader]
+     (fn [env]
+       ; try to get a new shard from the query params
+       (let [new-shard (get-in env [:ast :params :shard])]
+         (reader (cond-> env new-shard (assoc :shard new-shard))))))})
+
+(def parser
+  (p/parser {::p/plugins [(p/env-plugin {::p/reader [shard-reader flow-reader]})
+                          ; use our shard plugin
+                          shard-plugin]}))
+
+(parser {:shard "global"}
+        '[:a :b :current-shard
+          {(:go-s1 {:shard "s1"})
+           ; notice it flows down
+           [:x :current-shard {:y [:current-shard]}]}
+          :c
+          {(:go-s2 {:shard "s2"})
+           [:current-shard
+            ; we can override at any point
+            {(:now-s3 {:shard "s3"})
+             [:current-shard]}]}])
+; =>
+; {:a             :leaf
+;  :b             :leaf
+;  :current-shard "global"
+;  :go-s1         {:x :leaf :current-shard "s1" :y {:current-shard "s1"}}
+;  :c             :leaf
+;  :go-s2         {:current-shard "s2" :now-s3 {:current-shard "s3"}}}
+```
