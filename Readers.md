@@ -28,6 +28,84 @@ To wrap up, here is a formal definiton for a `pathom` reader:
         :list ::reader-seq))
 ```
 
+## Pathom dispatching
+
+It's time to look at pathom reader types: `function`, `map` and `vector`.
+
+### Function dispatcher
+
+This is the simplest one, a function that will take the environment.
+
+```clojure
+(ns pathom-docs.fn-dispatch
+  (:require [com.wsscode.pathom.core :as p]))
+
+(defn read-value [{:keys [ast]}]
+  (let [key (get ast :dispatch-key)]
+    (case key
+      :name "Saul"
+      :family "Goodman"
+      ; good pratice: return ::p/continue when your reader is unable
+      ; to handle the request
+      ::p/continue)))
+
+(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader read-value})]}))
+
+(parser {} [:name :family])
+; => {:name "Saul" :family "Goodman"}
+```
+
+### Map dispatcher
+
+The pattern you saw in the previous example, to dispatch from a fixed list of options, is very common, so `pathom` makes this easier by supporting `clojure maps` as reader functions, using it we can re-write the previous example as:
+
+```clojure
+(ns pathom-docs.reader-fn-dispatch
+  (:require [com.wsscode.pathom.core :as p]))
+
+(defn read-value [{:keys [ast]}]
+  (let [key (get ast :dispatch-key)]
+    (case key
+      :name "Saul"
+      :family "Goodman"
+      ; good pratice: return ::p/continue when your reader is unable
+      ; to handle the request
+      ::p/continue)))
+
+(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader read-value})]}))
+
+(parser {} [:name :family])
+; => {:name "Saul" :family "Goodman"}
+```
+
+### Vector dispatcher [aka composed readers]
+
+Composing readers enables the creation of readers that can be very specific about their responsibility, creating a chain of possibilities. Let's learn how it works by example:
+
+When you send a vector as a reader, pathom will walk each reader trying to parse the current attribute with it. In case the reader can handle the value, it will be returned, but it can also return the special value `::p/reader` to signal that *I could not handle this*, in which case pathom will try the next one on the list, until some reader respond or the readers are exhausted. Let's learn how it works by example:
+
+```clojure
+(ns pathom-docs.reader-vector-dispatch
+  (:require [com.wsscode.pathom.core :as p]))
+
+(def name-reader
+  {:name   (fn [_] "Saul")})
+
+(def family-reader
+  {:family (fn [_] "Goodman")})
+
+(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader [name-reader family-reader]})]}))
+
+(parser {} [:name :family :other])
+; => {:name "Saul", :family "Goodman", :other :com.wsscode.pathom.core/not-found}
+```
+
+Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together.
+
+When you write your readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
+
+Pathom also provides a set of built-in readers to handle common scenarios, check them at [[Entities|Entities]].
+
 ## Dynamic Readers
 
 Recursive calls are widespread during parsing, and Om.next makes it even easier by providing the current parser as part of the environment. The problem is that if you just call the same parser recursively, there is no chance to change how the reading process operates. To enable this to happen, `pathom` makes the reader part of the environment, this way you can replace the read function when doing a recursive parse call, for example:
@@ -53,59 +131,4 @@ Recursive calls are widespread during parsing, and Om.next makes it even easier 
 ; => {:current-user {:name "Saul" :family "Goodman"}}
 ```
 
-* Although pathom makes the change of readers possible, after working on a couple of projects I noticed I end up just having some set of readers that work for the entire thing, the support for it is not going away, I'm just trying to make you aware that it's not just because it's there that you should over-use it.
-
-## Pathom dispatching
-
-On previous examples we learned how to use reader functions, now it's time to look at the other two possibilities: `map dispatcher` and `vector dispatcher`.
-
-### Map dispatcher
-
-The pattern you saw in the previous example, to dispatch from a fixed list of options, is very common, so `pathom` makes this easier by supporting `clojure maps` as reader functions, using it we can re-write the previous example as:
-
-```clojure
-(ns pathom-map-dispatcher
-  (:require [com.wsscode.pathom.core :as p]))
-
-(def user-reader
-  {:name   (fn [_] "Saul")
-   :family (fn [_] "Goodman")})
-
-(def root-reader
-  {:current-user
-   (fn [{:keys [query parser] :as env}]
-     (parser (assoc env ::p/reader user-reader) query))})
-
-(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader root-reader})]}))
-
-(parser {} [{:current-user [:name :family]}])
-; => {:current-user {:name "Saul" :family "Goodman"}}
-```
-
-### Vector dispatcher [aka composed readers]
-
-Composing readers enables the creation of readers that can be very specific about their responsibility, creating a chain of possibilities. Let's learn how it works by example:
-
-When you send a vector as a reader, pathom will walk each reader trying to parse the current attribute with it. In case the reader can handle the value, it will be returned, but it can also return the special value `::p/reader` to signal that *I could not handle this*, in which case pathom will try the next one on the list, until some reader respond or the readers are exhausted. Let's learn how it works by example:
-
-```clojure
-(ns pathom-vector-dispatcher
-  (:require [com.wsscode.pathom.core :as p]))
-
-(def name-reader
-  {:name   (fn [_] "Saul")})
-
-(def family-reader
-  {:family (fn [_] "Goodman")})
-
-(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader [name-reader family-reader]})]}))
-
-(parser {} [{:current-user [:name :family :other]}])
-; => {:current-user {:name "Saul" :family "Goodman" :other ::p/not-found}}
-```
-
-Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together.
-
-When you write your readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
-
-Pathom also provides a set of built-in readers to handle common scenarios, check them at [[Entities|Entities]].
+> Although pathom makes the change of readers possible, after working on a couple of projects I noticed I end up just having some set of readers that work for the entire thing, the support for it is not going away, I'm just trying to make you aware that it's not just because it's there that you should over-use it.
