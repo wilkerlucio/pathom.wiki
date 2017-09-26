@@ -3,20 +3,16 @@
 A reader is a function that will process a single entry from the query. For example, given the following query:
 `[:name :age]`. If you ask an `om.next` parser to read this, the reader function will be called twice; once for `:name` and another one for `:age`. Note that in the case of joins, the parser will only be called for the join entry, but not for it's children (not automatically), for example: given the query `[:name :age {:parent [:name :gender]}]`. The reader function will be called 3 times now, one for `:name`, one for `:age` and one for `:parent`, when reading `:parent`, your reader code is responsible for checking that it has a children query, and do a recursive call (or anything else you want to do to handle this join). During this documentation, we are going to see many ways to implement those readers, but before we move on, I like to say the difference between `om.next` readers and `pathom` readers.
 
-In `om.next` a parse read functions has the following signature: `(fn [env dispatch-key params])`. In `pathom` we use
-a smaller version instead, which is: `(fn [env])`. This is major different, in `pathom` I decided to use a smaller
-signature, you can extract the `dispatch-key` and the `params` from the env, so there is no information loss:
+In `om.next` a parse read functions has the following signature: `(fn [env dispatch-key params])`. In `pathom` we use a smaller version instead, which is: `(fn [env])`. This is major different, in `pathom` I decided to use a smaller signature, you can extract the `dispatch-key` and the `params` from the env, so there is no information loss:
 
 ```clojure
 (get-in env [:ast :dispatch-key]) ; => dispatch-key
 (get-in env [:ast :params]) ; => params
 ```
 
-Also, in `om.next` you need to return the value wrapped in `{:value "your-content"}`. In `pathom` this wrapping is done
-automatically for you, just return the final value.
+Also, in `om.next` you need to return the value wrapped in `{:value "your-content"}`. In `pathom` this wrapping is done automatically for you, just return the final value.
 
-Besides accepting the 1-arity function, Clojure maps and vectors are taken as readers, see [Map dispatcher](#map-dispatcher)
-and [Vector dispacher](#vector-dispatcher-aka-composed-readers) for information on those respectively.
+Besides accepting the 1-arity function, Clojure maps and vectors are taken as readers, see [Map dispatcher](#map-dispatcher) and [Vector dispacher](#vector-dispatcher-aka-composed-readers) for information on those respectively.
 
 To wrap up, here is a formal definiton for a `pathom` reader:
 
@@ -34,10 +30,7 @@ To wrap up, here is a formal definiton for a `pathom` reader:
 
 ## Dynamic Readers
 
-Recursive calls are widespread during parsing, and Om.next makes it even easier by providing the current parser as part
-of the environment. The problem is that if you just call the same parser recursively, there is no chance to change how
-the reading process operates. To enable this to happen, `pathom` makes the reader part of the environment, this way you
-can replace the read function when doing a recursive parse call, for example:
+Recursive calls are widespread during parsing, and Om.next makes it even easier by providing the current parser as part of the environment. The problem is that if you just call the same parser recursively, there is no chance to change how the reading process operates. To enable this to happen, `pathom` makes the reader part of the environment, this way you can replace the read function when doing a recursive parse call, for example:
 
 ```clojure
 (ns pathom-dynamic-reader
