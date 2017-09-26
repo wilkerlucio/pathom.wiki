@@ -1,13 +1,7 @@
 ## What is a reader?
 
 A reader is a function that will process a single entry from the query. For example, given the following query:
-`[:name :age]`. If you ask an `om.next` parser to read this, the reader function will be called twice; once for `:name`
-and another one for `:age`. Note that in the case of joins, the parser will only be called for the join entry, but not
-for it's children (not automatically), for example: given the query `[:name :age {:parent [:name :gender]}]`. The reader
-function will be called 3 times now, one for `:name`, one for `:age` and one for `:parent`, when reading `:parent`, your
-reader code is responsible for checking that it has a children query, and do a recursive call (or anything else you want
-to do to handle this join). During this documentation, we are going to see many ways to implement those readers, but before
-we move on I like to say the difference between `om.next` readers and `pathom` readers.
+`[:name :age]`. If you ask an `om.next` parser to read this, the reader function will be called twice; once for `:name` and another one for `:age`. Note that in the case of joins, the parser will only be called for the join entry, but not for it's children (not automatically), for example: given the query `[:name :age {:parent [:name :gender]}]`. The reader function will be called 3 times now, one for `:name`, one for `:age` and one for `:parent`, when reading `:parent`, your reader code is responsible for checking that it has a children query, and do a recursive call (or anything else you want to do to handle this join). During this documentation, we are going to see many ways to implement those readers, but before we move on, I like to say the difference between `om.next` readers and `pathom` readers.
 
 In `om.next` a parse read functions has the following signature: `(fn [env dispatch-key params])`. In `pathom` we use
 a smaller version instead, which is: `(fn [env])`. This is major different, in `pathom` I decided to use a smaller
@@ -21,8 +15,8 @@ signature, you can extract the `dispatch-key` and the `params` from the env, so 
 Also, in `om.next` you need to return the value wrapped in `{:value "your-content"}`. In `pathom` this wrapping is done
 automatically for you, just return the final value.
 
-Besides accepting the 1-arity function, Clojure maps and vectors are accepted as readers, see [Map dispatcher](#map-dispatcher)
-and [Composed readers](#composed-readers) for information on those respectively.
+Besides accepting the 1-arity function, Clojure maps and vectors are taken as readers, see [Map dispatcher](#map-dispatcher)
+and [Vector dispacher](#vector-dispatcher-aka-composed-readers) for information on those respectively.
 
 To wrap up, here is a formal definiton for a `pathom` reader:
 
@@ -40,10 +34,10 @@ To wrap up, here is a formal definiton for a `pathom` reader:
 
 ## Dynamic Readers
 
-Recursive calls are very common during parsing, and Om.next makes it even easier by providing the current parser as part
+Recursive calls are widespread during parsing, and Om.next makes it even easier by providing the current parser as part
 of the environment. The problem is that if you just call the same parser recursively, there is no chance to change how
 the reading process operates. To enable this to happen, `pathom` makes the reader part of the environment, this way you
-can change the read function when doing a recursive parse call, for example:
+can replace the read function when doing a recursive parse call, for example:
 
 ```clojure
 (ns pathom-dynamic-reader
@@ -66,7 +60,7 @@ can change the read function when doing a recursive parse call, for example:
 ; => {:current-user {:name "Saul" :family "Goodman"}}
 ```
 
-* Although pathom makes the change of readers possible, after working on a couple projects I noticed I end up just having some set of readers that work for the entire thing, the support for it is not going away, I'm just trying to make you aware that it's not just because it's there that you should over-use it.
+* Although pathom makes the change of readers possible, after working on a couple of projects I noticed I end up just having some set of readers that work for the entire thing, the support for it is not going away, I'm just trying to make you aware that it's not just because it's there that you should over-use it.
 
 ## Pathom dispatching
 
@@ -99,7 +93,7 @@ The pattern you saw in the previous example, to dispatch from a fixed list of op
 
 Composing readers enables the creation of readers that can be very specific about their responsibility, creating a chain of possibilities. Let's learn how it works by example:
 
-When you send a vector as a reader, pathom will walk each reader trying to parse the current attribute with it. In case the reader is able to handle the value, it will be returned, but it can also return the special value `::p/reader` to signal that *I could not handle this*, in which case pathom will try the next one on the list, until some reader respond or the readers are exhausted. Let's learn how it works by example:
+When you send a vector as a reader, pathom will walk each reader trying to parse the current attribute with it. In case the reader can handle the value, it will be returned, but it can also return the special value `::p/reader` to signal that *I could not handle this*, in which case pathom will try the next one on the list, until some reader respond or the readers are exhausted. Let's learn how it works by example:
 
 ```clojure
 (ns pathom-vector-dispatcher
@@ -119,6 +113,6 @@ When you send a vector as a reader, pathom will walk each reader trying to parse
 
 Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together.
 
-When you write your own readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
+When you write your readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
 
 Pathom also provides a set of built-in readers to handle common scenarios, check them at [[Entities|Entities]].
