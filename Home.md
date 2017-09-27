@@ -1,7 +1,7 @@
 * [Getting started](https://github.com/wilkerlucio/pathom/#getting-started)
 * [[API Reference|API Reference]]
 
-The library
+Using the library
 
 * [[Readers|Readers]]
 * [[Entities|Entities]]
