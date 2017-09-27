@@ -47,7 +47,7 @@ It's good to know how your queries are performing, and breaking it down by nodes
 
 Looking at the profile results, you see the query values, and at the edges is the `ms` time taken to process that node. When the node has children, a `::p.profile/self` indicates the time for the node itself (including children).
 
-If you like to print a flame-graph of this output, you can use some d3 libraries on the web, I recommend the [d3 flame graph from pierman](https://github.com/spiermar/d3-flame-graph). Pathom has a function to convert the profile data to the format accepted by that library:
+If you like to print a flame-graph of this output, you can use some d3 libraries on the web, I recommend the [d3 flame graph from spierman](https://github.com/spiermar/d3-flame-graph). Pathom has a function to convert the profile data to the format accepted by that library:
 
 ```clojure
 (-> (parser {}
