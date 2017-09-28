@@ -97,7 +97,7 @@ When you send a vector as a reader, pathom will walk each reader trying to parse
 ; => {:name "Saul", :family "Goodman", :other :com.wsscode.pathom.core/not-found}
 ```
 
-Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together. By the end, if no reader can handle the key, `::p/not-found` will be returned.
+Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together. By the end, if no reader can handle the key (all readers exhausted returning `::p/continue`), `::p/not-found` will be returned.
 
 When you write your readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
 
