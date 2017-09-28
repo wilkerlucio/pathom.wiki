@@ -57,22 +57,17 @@ This is the simplest one, a function that will take the environment.
 
 ### Map dispatcher
 
-The pattern you saw in the previous example, to dispatch from a fixed list of options, is very common, so `pathom` makes this easier by supporting `clojure maps` as reader functions, using it we can re-write the previous example as:
+The pattern you saw in the previous example, to dispatch from a fixed list of options, is very common, so `pathom` makes this easier by supporting `Clojure maps` as reader functions, using it we can re-write the previous example as:
 
 ```clojure
-(ns pathom-docs.reader-fn-dispatch
+(ns pathom-docs.reader-map-dispatch
   (:require [com.wsscode.pathom.core :as p]))
 
-(defn read-value [{:keys [ast]}]
-  (let [key (get ast :dispatch-key)]
-    (case key
-      :name "Saul"
-      :family "Goodman"
-      ; good pratice: return ::p/continue when your reader is unable
-      ; to handle the request
-      ::p/continue)))
+(def user-reader
+  {:name   (fn [_] "Saul")
+   :family (fn [_] "Goodman")})
 
-(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader read-value})]}))
+(def parser (p/parser {::p/plugins [(p/env-plugin {::p/reader user-reader})]}))
 
 (parser {} [:name :family])
 ; => {:name "Saul" :family "Goodman"}
@@ -82,15 +77,17 @@ The pattern you saw in the previous example, to dispatch from a fixed list of op
 
 Composing readers enables the creation of readers that can be very specific about their responsibility, creating a chain of possibilities. Let's learn how it works by example:
 
-When you send a vector as a reader, pathom will walk each reader trying to parse the current attribute with it. In case the reader can handle the value, it will be returned, but it can also return the special value `::p/reader` to signal that *I could not handle this*, in which case pathom will try the next one on the list, until some reader respond or the readers are exhausted. Let's learn how it works by example:
+When you send a vector as a reader, pathom will walk each reader trying to parse the current attribute with it. In case the reader can handle the value, it will be returned, but it can also return the special value `::p/continue` to signal that *I could not handle this*, in which case pathom will try the next one on the list, until some reader respond or the readers are exhausted. Let's learn how it works by example:
 
 ```clojure
 (ns pathom-docs.reader-vector-dispatch
   (:require [com.wsscode.pathom.core :as p]))
 
+; a map dispatcher for the :name key
 (def name-reader
   {:name   (fn [_] "Saul")})
 
+; a map dispatcher for the :family key
 (def family-reader
   {:family (fn [_] "Goodman")})
 
@@ -100,7 +97,7 @@ When you send a vector as a reader, pathom will walk each reader trying to parse
 ; => {:name "Saul", :family "Goodman", :other :com.wsscode.pathom.core/not-found}
 ```
 
-Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together.
+Note that the `map dispatcher` will return `::p/continue` if the key is not present there, this way we can chain many of them together. By the end, if no reader can handle the key, `::p/not-found` will be returned.
 
 When you write your readers, remember to return `::p/continue` when you figure you can't handle a given key. This way your reader will play nice in composition scenarios.
 
