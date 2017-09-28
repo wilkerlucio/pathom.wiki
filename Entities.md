@@ -228,9 +228,10 @@ Sometimes we need to handle heterogeneous nodes, nodes that depending on its typ
                    :book [:book/title]}}])
 ```
 
-The extra we need to care about when doing unions is that we need to have a way to determine which path to go. On the previous example, we use the `:type` (a key on the entity) to determine which branch to follow. The value of `::p/union-path` can be a keyword (from something inside entity or a computed attribute) or a function (will take `env`).
+Of course, unions need to have a way to determine which path to go based on the entity at hand. In the example above we used the `:type` (a key on the entity) to determine which branch to follow. 
+The value of `::p/union-path` can be a keyword (from something inside entity or a computed attribute) or a function (that takes `env` and returns the correct key (type) to use for the union query).
 
-If you want to the `::p/union-path` to be more contextual you can set it during the join process, as in the next example:
+If you want `::p/union-path` to be more contextual you can of course set it in the `env` during the join process, as in the next example:
 
 ```clojure
 (ns pathom-docs.entity-union-contextual
@@ -249,8 +250,8 @@ If you want to the `::p/union-path` to be more contextual you can set it during 
   {:search
    (fn [env]
      ; join-seq is the same as join, but for sequences, note we set the ::p/union-path
-     ; here this time, so we can be sure this will be used on this context, and then
-     ; you can use different ones depending on the list in case
+     ; here. This is more common since the *method* of determining type will vary for
+     ; different queries and data.
      (p/join-seq (assoc env ::p/union-path :type) search-results))})
 
 (def parser
