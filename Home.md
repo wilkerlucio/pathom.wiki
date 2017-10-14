@@ -9,6 +9,7 @@ Using the library
 * [[Dispatch helpers|Dispatch helpers]]
 * [[Request caching|Request caching]]
 * [[Plugins|Plugins]]
+* [[Connect|Connect]]
 * [[Testing|Testing]]
 * [[Placeholders|Placeholders]]
 * [[Profiling|Profiling]]
