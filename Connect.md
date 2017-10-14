@@ -86,8 +86,34 @@ Let's expand this example a little more, in a way to add an index that given an 
                                          ; set the indexes
                                          ::p.connect/indexes indexes})]}))
 
-(parser {} [{[:artist/name "Shpongle"] [:artist/genre]}])
-; => {[:artist/name "Shpongle"] #:artist{:genre "psychill"}}
+(parser {} [{[:artist/name "The Beatles"] [:artist/genre]}])
+; => {[:artist/name "The Beatles"] #:artist{:genre "rock"}}
 ```
 
-Connect is able to follow the dependencies to get the information.
+Connect is able to follow the dependencies to get the information. To understand how that works, let's take a look at the `indexes`:
+
+```clojure
+{:com.wsscode.pathom.connect/index-fio
+ {pathom-docs.connect-hello2/artist-by-id
+  {:com.wsscode.pathom.connect/input  #{:artist/id}
+   :com.wsscode.pathom.connect/output [:artist/id :artist/name :artist/genre]}
+  pathom-docs.connect-hello2/artist-name-to-id
+  {:com.wsscode.pathom.connect/input  #{:artist/name}
+   :com.wsscode.pathom.connect/output [:artist/id]}}
+
+ :com.wsscode.pathom.connect/index-io
+ {#{:artist/id}   {:artist/id {} :artist/name {} :artist/genre {}}
+  #{:artist/name} {:artist/id {}}}
+
+ :com.wsscode.pathom.connect/idents
+ #{:artist/name :artist/id}
+
+ :com.wsscode.pathom.connect/index-oif
+ {:artist/name  {#{:artist/id} #{pathom-docs.connect-hello2/artist-by-id}}
+  :artist/genre {#{:artist/id} #{pathom-docs.connect-hello2/artist-by-id}}
+  :artist/id    {#{:artist/name} #{pathom-docs.connect-hello2/artist-name-to-id}}}}
+```
+
+As we start the query with an ident join `[:artist/name "The Beatles"]`, Connect will look at the `:com.wsscode.pathom.connect/idents` key and notice it matches with one of the items. This will make it accept the ident and set the context for the sub-query, the context will be `{:artist/name "The Beatles"}`.
+
+Then, running the query, it looks up at the requests key (`:artist/genre` in this case) in the index `:com.wsscode.pathom.connect/index-oif` (`oif` stands for: output -> input -> function). Since `:artist/genre` is present on that index, it will check what input that requires, and on this case it is the `#{:artist/id}`, meaning we need the `id` to get the `genre`. Since we don't have the `:artist/id`, we go back on the index and try to look that attribute up. And look, we can get the `:artist/id` if we have the `:artist/name`; and that one we got! So by resolving it this way we can find a possible path given the attributes/context we have.
