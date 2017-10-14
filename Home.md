@@ -1,5 +1,6 @@
 * [Getting started](https://github.com/wilkerlucio/pathom/#getting-started)
 * [[API Reference|API Reference]]
+* [[Connect|Connect]]
 
 Using the library
 
@@ -9,7 +10,6 @@ Using the library
 * [[Dispatch helpers|Dispatch helpers]]
 * [[Request caching|Request caching]]
 * [[Plugins|Plugins]]
-* [[Connect|Connect]]
 * [[Testing|Testing]]
 * [[Placeholders|Placeholders]]
 * [[Profiling|Profiling]]
