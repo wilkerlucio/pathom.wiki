@@ -117,3 +117,9 @@ Connect is able to follow the dependencies to get the information. To understand
 As we start the query with an ident join `[:artist/name "The Beatles"]`, Connect will look at the `:com.wsscode.pathom.connect/idents` key and notice it matches with one of the items. This will make it accept the ident and set the context for the sub-query, the context will be `{:artist/name "The Beatles"}`.
 
 Then, running the query, it looks up at the requests key (`:artist/genre` in this case) in the index `:com.wsscode.pathom.connect/index-oif` (`oif` stands for: output -> input -> function). Since `:artist/genre` is present on that index, it will check what input that requires, and on this case it is the `#{:artist/id}`, meaning we need the `id` to get the `genre`. Since we don't have the `:artist/id`, we go back on the index and try to look that attribute up. And look, we can get the `:artist/id` if we have the `:artist/name`; and that one we got! So by resolving it this way we can find a possible path given the attributes/context we have.
+
+So far we have dealt with resolution on a single entity, now let's see how to go about joins:
+
+```clojure
+
+```
