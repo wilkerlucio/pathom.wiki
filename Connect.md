@@ -1,7 +1,7 @@
-*Alpha* - this feature is active development and the API might change.
+*Alpha* - this feature is active development, and the API might change.
 *WIP* - this page is still being written
 
-Connect is high level reader on pathom, it providers an abstraction around data-fetching that enables declarative attribute mapping. I have an easier time explaining though examples, so let's start with one:
+Connect is a high-level reader on pathom; it provides an abstraction around data-fetching that enables declarative attribute mapping. I have an easier time explaining through examples, so let's start with one:
 
 ```clojure
 (ns pathom-docs.connect-hello
@@ -25,7 +25,7 @@ Connect is high level reader on pathom, it providers an abstraction around data-
 (def indexes
   (-> {}
       ; here we add our resolver to the indexes, the resolver must have a symbol with the fn
-      ; and optional input, and an output containg the keys that are provided by this resolver
+      ; and optional input, and an output containing the keys that are provided by this resolver
       (p.connect/add `artist-by-id
         #::p.connect {:input  #{:artist/id}
                       :output [:artist/id :artist/name :artist/genre]})))
@@ -40,7 +40,7 @@ Connect is high level reader on pathom, it providers an abstraction around data-
 ; => {[:artist/id 1] #:artist{:name "Shpongle"}}
 ```
 
-In connect, you define how inputs relate to outputs in terms of attributes. In previous example, a good way to read our resolver is: Given I have the key `:artist/id`, I can provide you the keys `:artist/id`, `:artist/name` and `artist/genre`. When you add a resolver that only needs a single input, it is indexes as an `ident`, meaning you can use an `ident` query to start from that attribute (as we did in the previous example).
+In connect, you define how inputs relate to outputs in terms of attributes. In the previous example, an excellent way to read our resolver is: Given I have the key `:artist/id`, I can provide you the keys `:artist/id`, `:artist/name` and `artist/genre`. When you add a resolver that only needs a single input, it is indexed as an `ident`, meaning you can use an `ident` query to start from that attribute (as we did in the previous example).
 
 Let's expand this example a little more, in a way to add an index that given an `:artist/name` it can provide us with the `:artist/id`:
 
@@ -65,7 +65,7 @@ Let's expand this example a little more, in a way to add an index that given an 
 (defn artist-by-id [_ {:artist/keys [id]}]
   (get artists id))
 
-; the function that does the resolving, remember the resolves MUST return
+; the function that does the resolving; remember the resolves MUST return
 ; maps, always
 (defn artist-name-to-id [_ {:artist/keys [name]}]
   {:artist/id (artist-name->id name)})
@@ -117,7 +117,7 @@ Connect is able to follow the dependencies to get the information. To understand
 
 As we start the query with an ident join `[:artist/name "The Beatles"]`, Connect will look at the `:com.wsscode.pathom.connect/idents` key and notice it matches with one of the items. This will make it accept the ident and set the context for the sub-query, the context will be `{:artist/name "The Beatles"}`.
 
-Then, running the query, it looks up at the requests key (`:artist/genre` in this case) in the index `:com.wsscode.pathom.connect/index-oif` (`oif` stands for: output -> input -> function). Since `:artist/genre` is present on that index, it will check what input that requires, and on this case it is the `#{:artist/id}`, meaning we need the `id` to get the `genre`. Since we don't have the `:artist/id`, we go back on the index and try to look that attribute up. And look, we can get the `:artist/id` if we have the `:artist/name`; and that one we got! So by resolving it this way we can find a possible path given the attributes/context we have.
+Then, running the query, it looks up at the requests key (`:artist/genre` in this case) in the index `:com.wsscode.pathom.connect/index-oif` (`oif` stands for: output -> input -> function). Since `:artist/genre` is present on that index, it will check what input that requires, and on this case, it is the `#{:artist/id}`, meaning we need the `id` to get the `genre`. Since we don't have the `:artist/id`, we go back on the index and try to look that attribute up. And look, we can get the `:artist/id` if we have the `:artist/name`; and that one we got! So by resolving it this way we can find a possible path given the attributes/context we have.
 
 So far we have dealt with resolution on a single entity, now let's see how to go about joins:
 
