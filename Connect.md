@@ -1,4 +1,5 @@
 *Alpha* - this feature is active development, and the API might change.
+
 *WIP* - this page is still being written
 
 Connect is a high-level reader on pathom; it provides an abstraction around data-fetching that enables declarative attribute mapping. I have an easier time explaining through examples, so let's start with one:
