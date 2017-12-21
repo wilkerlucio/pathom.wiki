@@ -8,6 +8,7 @@ Pathom Connect
 * [[Using Connect|Using Connect]]
 * [[Understading the Indexes|Understading the Indexes]]
 * [[Auto Testing|Auto Testing]]
+* [[GraphQL Integration|GraphQL Integration]]
 
 Pathom Core Engine
 
