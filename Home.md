@@ -2,7 +2,14 @@
 * [[API Reference|API Reference]]
 * [[Connect|Connect]]
 
-Using the library
+Pathom Connect
+
+* [[Rationale|Rationale]]
+* [[Using Connect|Using Connect]]
+* [[Understading the Indexes|Understading the Indexes]]
+* [[Auto Testing|Auto Testing]]
+
+Pathom Core Engine
 
 * [[Readers|Readers]]
 * [[Entities|Entities]]
