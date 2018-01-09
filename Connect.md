@@ -41,7 +41,7 @@ Connect is a high-level reader on pathom; it provides an abstraction around data
 ; => {[:artist/id 1] #:artist{:name "Shpongle"}}
 ```
 
-In connect, you define how inputs relate to outputs in terms of attributes. In the previous example, an excellent way to read our resolver is: Given I have the key `:artist/id`, I can provide you the keys `:artist/id`, `:artist/name` and `artist/genre`. When you add a resolver that only needs a single input, it is indexed as an `ident`, meaning you can use an `ident` query to start from that attribute (as we did in the previous example).
+In connect, you define how inputs relate to outputs in terms of attributes. In the previous example, a good way to read our resolver is: Given I have the key `:artist/id`, I can provide you the keys `:artist/id`, `:artist/name` and `artist/genre`. When you add a resolver that only needs a single input, it is indexed as an `ident`, meaning you can use an `ident` query to start from that attribute (as we did in the previous example).
 
 Let's expand this example a little more, in a way to add an index that given an `:artist/name` it can provide us with the `:artist/id`:
 
