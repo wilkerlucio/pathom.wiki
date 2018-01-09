@@ -1,10 +1,9 @@
 * [Getting started](https://github.com/wilkerlucio/pathom/#getting-started)
 * [[API Reference|API Reference]]
-* [[Connect|Connect]]
 
 Pathom Connect
 
-* [[Rationale|Rationale]]
+* [[Getting Started|Connect]]
 * [[Using Connect|Using Connect]]
 * [[Understading the Indexes|Understading the Indexes]]
 * [[Auto Testing|Auto Testing]]
