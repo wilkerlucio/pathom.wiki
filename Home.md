@@ -3,7 +3,7 @@
 
 Pathom Connect
 
-* [[Getting Started|Connect]]
+* [[Connect Basics|Connect]]
 * [[Using Connect|Using Connect]]
 * [[Understading the Indexes|Understading the Indexes]]
 * [[Auto Testing|Auto Testing]]
