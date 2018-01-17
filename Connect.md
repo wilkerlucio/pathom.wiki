@@ -1,127 +1,167 @@
-*Alpha* - this feature is active development, and the API might change.
+In `Connect` you implement the graph by creating `resolvers`, those resolvers are functions that expose some data on the graph. In this tutorial, we are going to learn more about how to create resolvers by implementing a music store graph API.
 
-*WIP* - this page is still being written
-
-Connect is a high-level reader on pathom; it provides an abstraction around data-fetching that enables declarative attribute mapping. I have an easier time explaining through examples, so let's start with one:
+Let's write some boilerplate to kickstart the project:
 
 ```clojure
-(ns pathom-docs.connect-hello
+(ns pathom-docs.connect.getting-started
   (:require [com.wsscode.pathom.core :as p]
             [com.wsscode.pathom.connect :as p.connect]))
 
-(def artists
-  {1 {:artist/id    1
-      :artist/name  "Shpongle"
-      :artist/genre "psychill"}
-   2 {:artist/id    2
-      :artist/name  "The Beatles"
-      :artist/genre "rock"}})
-
-; this is the resolver function, using the params + env it
-; should return a map proving the declared keys
-(defn artist-by-id [env {:artist/keys [id]}]
-  (get artists id))
-
-; create the indexes for Connect
-(def indexes
-  (-> {}
-      ; here we add our resolver to the indexes, the resolver must have a symbol with the fn
-      ; and optional input, and an output containing the keys that are provided by this resolver
-      (p.connect/add `artist-by-id
-        #::p.connect {:input  #{:artist/id}
-                      :output [:artist/id :artist/name :artist/genre]})))
-
 (def parser
-  (p/parser {::p/plugins [(p/env-plugin {::p/reader          [p/map-reader
-                                                              p.connect/all-readers]
-                                         ; set the indexes
-                                         ::p.connect/indexes indexes})]}))
+  (p/parser {::p/plugins
+             [(p/env-plugin
+                {::p/reader [p/map-reader
+                             p.connect/all-readers]})]}))
 
-(parser {} [{[:artist/id 1] [:artist/name]}])
-; => {[:artist/id 1] #:artist{:name "Shpongle"}}
+(comment
+  (parser {::p/entity {:hello "World"}} [:hello]))
 ```
 
-In connect, you define how inputs relate to outputs in terms of attributes. In the previous example, a good way to read our resolver is: Given I have the key `:artist/id`, I can provide you the keys `:artist/id`, `:artist/name` and `artist/genre`. When you add a resolver that only needs a single input, it is indexed as an `ident`, meaning you can use an `ident` query to start from that attribute (as we did in the previous example).
-
-Let's expand this example a little more, in a way to add an index that given an `:artist/name` it can provide us with the `:artist/id`:
+To start simple, let's create an entry point that provides the latest product we have in our store, to accomplish that we need to write a `resolver`, create an `index` and then use that to run our query:
 
 ```clojure
-(ns pathom-docs.connect-hello2
+(ns pathom-docs.connect.getting-started
   (:require [com.wsscode.pathom.core :as p]
             [com.wsscode.pathom.connect :as p.connect]))
 
-(def artists
-  {1 {:artist/id    1
-      :artist/name  "Shpongle"
-      :artist/genre "psychill"}
-   2 {:artist/id    2
-      :artist/name  "The Beatles"
-      :artist/genre "rock"}})
+(defn latest-product [_ _]
+  {::latest-product {:product/id    1
+                     :product/title "Acoustic Guitar"
+                     :product/price 199.99M}})
 
-; our new index
-(def artist-name->id
-  {"Shpongle"    1
-   "The Beatles" 2})
-
-(defn artist-by-id [_ {:artist/keys [id]}]
-  (get artists id))
-
-; the function that does the resolving; remember the resolves MUST return
-; maps, always
-(defn artist-name-to-id [_ {:artist/keys [name]}]
-  {:artist/id (artist-name->id name)})
-
-; create the indexes for Connect
 (def indexes
   (-> {}
-      (p.connect/add `artist-by-id
-        #::p.connect {:input  #{:artist/id}
-                      :output [:artist/id :artist/name :artist/genre]})
-      ; adding our new resolve, has a name as input and an id as output
-      (p.connect/add `artist-name-to-id
-        #::p.connect {:input  #{:artist/name}
-                      :output [:artist/id]})))
+      ; note that we add the symbol of the resolver, not the function reference
+      (p.connect/add `latest-product
+        {::p.connect/output [{::latest-product [:product/id :product/title :product/price]}]})))
 
 (def parser
-  (p/parser {::p/plugins [(p/env-plugin {::p/reader          [p/map-reader
-                                                              p.connect/all-readers]
-                                         ; set the indexes
-                                         ::p.connect/indexes indexes})]}))
+  (p/parser {::p/plugins
+             [(p/env-plugin
+                {::p/reader          [p/map-reader
+                                      p.connect/all-readers]
+                 ::p.connect/indexes indexes})]}))
 
-(parser {} [{[:artist/name "The Beatles"] [:artist/genre]}])
-; => {[:artist/name "The Beatles"] #:artist{:genre "rock"}}
+(comment
+  (parser {} [::latest-product]))
 ```
 
-Connect is able to follow the dependencies to get the information. To understand how that works, let's take a look at the `indexes`:
+We have some rules for the `resolver` functions:
+
+1. It always takes two arguments:
+    1. the environment, which is provided by the regular parser engine
+    2. a map containing the required input data for that `resolver` (more on this later).
+2. It must return a map, with at least one key.
+
+The critical thing to notice here is: resolvers always take named parameters (input map) and always spit named attributes (output map). This structure enables for automatic attribute walking, which we will see later in this tutorial.
+
+In our first resolver we expose the attribute `::latest-product`, and this resolver doesn't require any input, from now one we will call those `global resolvers` (those which don't require any input, so can be requested anywhere). Also, note that in our output description we have the full output details (including nested attributes), this is mostly useful for auto-complete on UI's and automatic testing.
+
+Play with some other queries to see what we can do at this point:
 
 ```clojure
-{:com.wsscode.pathom.connect/index-fio
- {pathom-docs.connect-hello2/artist-by-id
-  {:com.wsscode.pathom.connect/input  #{:artist/id}
-   :com.wsscode.pathom.connect/output [:artist/id :artist/name :artist/genre]}
-  pathom-docs.connect-hello2/artist-name-to-id
-  {:com.wsscode.pathom.connect/input  #{:artist/name}
-   :com.wsscode.pathom.connect/output [:artist/id]}}
+  (parser {} [::latest-product])
+  ; => #::{:latest-product #:product{:id 1, :title "Acoustic Guitar", :price 199.99M}}
 
- :com.wsscode.pathom.connect/index-io
- {#{:artist/id}   {:artist/id {} :artist/name {} :artist/genre {}}
-  #{:artist/name} {:artist/id {}}}
+  (parser {} [{::latest-product [:product/title]}])
+  ; => #::{:latest-product #:product{:title "Acoustic Guitar"}}
 
- :com.wsscode.pathom.connect/idents
- #{:artist/name :artist/id}
-
- :com.wsscode.pathom.connect/index-oif
- {:artist/name  {#{:artist/id} #{pathom-docs.connect-hello2/artist-by-id}}
-  :artist/genre {#{:artist/id} #{pathom-docs.connect-hello2/artist-by-id}}
-  :artist/id    {#{:artist/name} #{pathom-docs.connect-hello2/artist-name-to-id}}}}
+  ; ::latest-product can be requested anywhere
+  (parser {} [{::latest-product ['* ::latest-product]}])
+  ; => #::{:latest-product {:product/id      1
+  ;                         :product/title   "Acoustic Guitar"
+  ;                         :product/price   199.99M
+  ;                         ::latest-product #:product{:id    1
+  ;                                                    :title "Acoustic Guitar"
+  ;                                                    :price 199.99M}}}
 ```
 
-As we start the query with an ident join `[:artist/name "The Beatles"]`, Connect will look at the `:com.wsscode.pathom.connect/idents` key and notice it matches with one of the items. This will make it accept the ident and set the context for the sub-query, the context will be `{:artist/name "The Beatles"}`.
-
-Then, running the query, it looks up at the requests key (`:artist/genre` in this case) in the index `:com.wsscode.pathom.connect/index-oif` (`oif` stands for: output -> input -> function). Since `:artist/genre` is present on that index, it will check what input that requires, and on this case, it is the `#{:artist/id}`, meaning we need the `id` to get the `genre`. Since we don't have the `:artist/id`, we go back on the index and try to look that attribute up. And look, we can get the `:artist/id` if we have the `:artist/name`; and that one we got! So by resolving it this way we can find a possible path given the attributes/context we have.
-
-So far we have dealt with resolution on a single entity, now let's see how to go about joins:
+Next, let's say we want to have a new attribute which is the brand of the product. Of course, we could just throw the data there, but to make it an attractive example, let's pretend the brand information is fetched from a different place, which maps the product id to its brand.
 
 ```clojure
+(ns pathom-docs.connect.getting-started2
+  (:require [com.wsscode.pathom.core :as p]
+            [com.wsscode.pathom.connect :as p.connect]))
 
+(def product->brand
+  {1 "Taylor"})
+
+(defn product-brand [_ {:keys [product/id]}]
+  {:product/brand (get product->brand id)})
+
+(defn latest-product [_ _]
+  {::latest-product {:product/id    1
+                     :product/title "Acoustic Guitar"
+                     :product/price 199.99M}})
+
+(def indexes
+  (-> {}
+      (p.connect/add `latest-product
+        {::p.connect/output [{::latest-product [:product/id :product/title :product/price]}]})
+      (p.connect/add `product-brand
+        {::p.connect/input #{:product/id}
+         ::p.connect/output [:product/brand]})))
+
+(def parser
+  (p/parser {::p/plugins
+             [(p/env-plugin
+                {::p/reader          [p/map-reader
+                                      p.connect/all-readers]
+                 ::p.connect/indexes indexes})]}))
+
+(comment
+  (parser {} [{::latest-product [:product/title :product/brand]}])
+  ; => #::{:latest-product #:product{:title "Acoustic Guitar", :brand "Taylor"}}
+)
 ```
+
+This time we specify the `::p.connect/input` to our new `product-brand` resolver. This key receives a `set` containing the keys required on the current entity to run the resolver. And this is what powers the `Connect` engine, every time you need to access some specific attribute; it will try to figure it out based on the attributes the current entity has. `Connect` will also walk a dependency graph if it needs to, to illustrate this let's pretend we have some external ID to the brand, and that we can derive this ID from the brand string, pretty much just another mapping:
+
+```clojure
+(def brand->id
+  {"Taylor" 44151})
+
+(defn brand-id-from-name [_ {:keys [product/brand]}]
+  {:product/brand-id (get brand->id brand)})
+
+(def indexes
+  (-> {}
+      (p.connect/add `latest-product
+        {::p.connect/output [{::latest-product [:product/id :product/title :product/price]}]})
+      (p.connect/add `product-brand
+        {::p.connect/input #{:product/id}
+         ::p.connect/output [:product/brand]})
+      (p.connect/add `brand-id-from-name
+        {::p.connect/input #{:product/brand}
+         ::p.connect/output [:product/brand-id]})))
+
+(comment
+  (parser {} [{::latest-product [:product/title :product/brand-id]}])
+  ; => #::{:latest-product #:product{:title "Acoustic Guitar", :brand-id 44151}}
+)
+```
+
+When a required attribute is not present in the current entity, `Connect` will look up if the missing attribute has a resolver to fetch it, in case it does, it will recursively restart the process until the chain is realized. This is what makes `Connect` powerful, by leveraging the index containing the attribute relationships, you can focus on writing just the `edges` of the graph, and then all paths can be walked automatically, you can read more about how this works in the Index page.
+
+In case the path is a dead end (not enough data), `Connect` triggers an error explaining the miss. Let's see that in action:
+
+```clojure
+(parser {} [:product/brand])
+; CompilerException clojure.lang.ExceptionInfo: Attribute :product/brand is defined but requirements could not be met. {:attr :product/brand, :entity nil, :requirements (#{:product/id})}
+```
+
+As you can see, `Connect` will fire an error in case you try to access something and it's not possible to get there.
+
+## Single input requirements
+
+Up to this, we saw how to access a global entry using its attribute name, and how to expand an entity data by attribute discovery. Another significant entry point for the graph are idents. Idents are for queries that need to start from a single input, for example: `product by id`, `user by email`. We have for example a resolver to get the brand from the product id, so `:product/id` can be used to find that. Also the `:product/brand-id` can be realized from `:product/brand`. But how to set those at query time? Using idents!
+
+```clojure
+(parser {} [{[:product/id 1] [:product/brand]}])
+; => {[:product/id 1] #:product{:brand "Taylor"}}
+
+(parser {} [{[:product/brand "Taylor"] [:product/brand-id]}])
+; => {[:product/brand "Taylor"] #:product{:brand-id 44151}}
+```
+
+By using `idents` on the left side of the join, we are providing an initial context with a single attribute for the join. So when we create an ident join with `[:product/id 1]`, the right side will start with an entity containing `{:product/id 1}`, and the rest derives from that.
