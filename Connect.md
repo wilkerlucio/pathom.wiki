@@ -17,6 +17,8 @@ Let's write some boilerplate to kickstart the project:
   (parser {::p/entity {:hello "World"}} [:hello]))
 ```
 
+`Connect` reader is used in conjunction with the [[map reader|Entities#map-reader]], when the entity doesn't have the information, `Connect` will be triggered to resolve the attribute.
+
 To start simple, let's create an entry point that provides the latest product we have in our store, to accomplish that we need to write a `resolver`, create an `index` and then use that to run our query:
 
 ```clojure
