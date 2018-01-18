@@ -143,6 +143,8 @@ This time we specify the `::p.connect/input` to our new `product-brand` resolver
 )
 ```
 
+Note that we never said anything about the `:product/brand` on this query, `Connect` automatically walked the path `:product/id -> :product/brand -> :product/brand-id`.
+
 When a required attribute is not present in the current entity, `Connect` will look up if the missing attribute has a resolver to fetch it, in case it does, it will recursively restart the process until the chain is realized. This is what makes `Connect` powerful, by leveraging the index containing the attribute relationships, you can focus on writing just the `edges` of the graph, and then all paths can be walked automatically, you can read more about how this works in the Index page.
 
 In case the path is a dead end (not enough data), `Connect` triggers an error explaining the miss. Let's see that in action:
