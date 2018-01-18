@@ -3,7 +3,7 @@
 
 Pathom Connect
 
-* [[Connect Basics|Connect]]
+* [[Using Connect|Connect]]
 * [[Understading the Indexes|Understading the Indexes]]
 * [[Auto Testing|Auto Testing]]
 * [[Exploration with OgE|Exploration with OgE]]
